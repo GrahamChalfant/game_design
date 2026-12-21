@@ -9,6 +9,12 @@ including its own README explaining how to run and change it.
 | [`sql-daily/`](sql-daily/) | **SQL: The Sequel**: a daily SQL puzzle game. Three timed, movie-themed SQL questions a day. |
 | [`daily-sql-challenge/`](daily-sql-challenge/) | **SQL: The Sequel (Daily SQL Challenge)**: a daily SQL game in a pixel movie theater. One film a day, three timed questions, and faster answers earn more box office. |
 
+## Other projects
+
+| Folder | Project |
+| --- | --- |
+| [`habit-tracker/`](habit-tracker/) | **Habits**: an iPhone/Android habit tracker (Expo / React Native). Pick days and a time for each habit, get a reminder, check it off. See its [README](habit-tracker/README.md) to run it on your phone. |
+
 ## Playing a game
 
 Each game runs from its own folder with a small local web server. For example:
