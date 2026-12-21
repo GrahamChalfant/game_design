@@ -59,11 +59,32 @@ per habit per chosen day. That keeps them from ever drifting out of step with th
   names are cut off with "…". The list doesn't auto-scroll while you drag a habit past the
   edge of the screen.
 
-## Making it a real app
+## Public beta on TestFlight
 
-Expo Go is for development. To install it as its own app with its own icon, use
-[EAS Build](https://docs.expo.dev/build/introduction/) (`npx eas-cli@latest build`), which builds in the cloud.
-No Xcode or Android Studio needed, but an iPhone build needs an Apple Developer account.
+The app is built in the cloud by [EAS](https://docs.expo.dev/build/introduction/), with no Mac or Xcode
+needed, and uploaded to App Store Connect. Already set up: bundle ID `com.grahamchalfant.habits`
+(`app.json`; change it before the first build if you want a different one, since it's permanent
+once used), build numbers that go up automatically (`eas.json`), and the "no non-exempt encryption"
+answer, so Apple doesn't ask on every upload.
+
+```bash
+npm install -g eas-cli
+eas login                                   # free Expo account, make one at expo.dev
+eas build --platform ios --profile production --auto-submit
+```
+
+The build asks you to sign in to your Apple Developer account and offers to create the
+certificates and the App Store Connect app record for you. Say yes. It takes about 15–25 minutes.
+
+Then, in [App Store Connect](https://appstoreconnect.apple.com) → your app → **TestFlight**:
+1. Once the build finishes processing, **Internal Testing** (you and your team) can install it right away
+   via the TestFlight app.
+2. For a public beta, create an **External Testing** group, add the build, and fill in the test
+   information (what to test, a feedback email, and maybe a privacy policy URL).
+   The first build goes through a short Beta App Review, usually about a day.
+3. Turn on the **Public Link** for that group and share it. Anyone with it can install via TestFlight.
+
+To ship an update later, run the same `eas build … --auto-submit` command again.
 
 ## Checks
 
