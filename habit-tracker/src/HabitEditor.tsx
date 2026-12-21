@@ -1,8 +1,6 @@
-// The add / edit sheet: name, which days, what time.
-import DateTimePicker from '@react-native-community/datetimepicker';
+// The create / edit screen: name, which days, what time.
 import { useState } from 'react';
 import {
-  Alert,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -14,17 +12,17 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { DAY_LETTERS, formatTime, type Habit } from './habits';
+import { DAY_LETTERS, describeDays, formatTime, type Habit } from './habits';
 import { colors } from './theme';
+import { TimeField } from './TimeField';
 
 export type HabitDraft = Pick<Habit, 'name' | 'days' | 'hour' | 'minute'>;
 
 type Props = {
   visible: boolean;
-  /** The habit being edited, or null when adding a new one. */
+  /** The habit being edited, or null when creating a new one. */
   habit: Habit | null;
   onSave: (draft: HabitDraft) => void;
-  onDelete: () => void;
   onClose: () => void;
 };
 
@@ -37,51 +35,32 @@ const PRESETS: { label: string; days: number[] }[] = [
 export function HabitEditor(props: Props) {
   return (
     <Modal visible={props.visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={props.onClose}>
-      {/* Keyed so the form resets each time it opens. */}
+      {/* Keyed so the form starts fresh each time it opens. */}
       {props.visible && <EditorForm key={props.habit?.id ?? 'new'} {...props} />}
     </Modal>
   );
 }
 
-function EditorForm({ habit, onSave, onDelete, onClose }: Props) {
+function EditorForm({ habit, onSave, onClose }: Props) {
   const [name, setName] = useState(habit?.name ?? '');
   const [days, setDays] = useState<number[]>(habit?.days ?? [0, 1, 2, 3, 4, 5, 6]);
   const [hour, setHour] = useState(habit?.hour ?? 8);
   const [minute, setMinute] = useState(habit?.minute ?? 0);
-  const [showAndroidPicker, setShowAndroidPicker] = useState(false);
-
-  const pickerValue = new Date();
-  pickerValue.setHours(hour, minute, 0, 0);
 
   const toggleDay = (d: number) =>
     setDays((cur) => (cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d].sort((a, b) => a - b)));
 
-  const setTime = (date: Date) => {
-    setHour(date.getHours());
-    setMinute(date.getMinutes());
-  };
-
   const canSave = name.trim().length > 0 && days.length > 0;
-
-  const save = () => {
-    if (!canSave) return;
-    onSave({ name: name.trim(), days, hour, minute });
-  };
-
-  const confirmDelete = () =>
-    Alert.alert('Delete habit?', `"${habit?.name}" and its history will be removed.`, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: onDelete },
-    ]);
+  const save = () => canSave && onSave({ name: name.trim(), days, hour, minute });
 
   return (
     <SafeAreaView style={styles.sheet} edges={['top', 'bottom']}>
       <View style={styles.header}>
-        <Pressable onPress={onClose} hitSlop={12}>
+        <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button">
           <Text style={styles.headerLink}>Cancel</Text>
         </Pressable>
         <Text style={styles.headerTitle}>{habit ? 'Edit habit' : 'New habit'}</Text>
-        <Pressable onPress={save} disabled={!canSave} hitSlop={12}>
+        <Pressable onPress={save} disabled={!canSave} hitSlop={12} accessibilityRole="button">
           <Text style={[styles.headerLink, styles.headerSave, !canSave && styles.disabled]}>Save</Text>
         </Pressable>
       </View>
@@ -97,7 +76,8 @@ function EditorForm({ habit, onSave, onDelete, onClose }: Props) {
             placeholderTextColor={colors.muted}
             autoFocus={!habit}
             returnKeyType="done"
-            maxLength={60}
+            onSubmitEditing={save}
+            maxLength={40}
           />
 
           <Text style={styles.label}>Repeat on</Text>
@@ -127,37 +107,20 @@ function EditorForm({ habit, onSave, onDelete, onClose }: Props) {
           {days.length === 0 && <Text style={styles.warning}>Pick at least one day.</Text>}
 
           <Text style={styles.label}>Remind me at</Text>
-          {Platform.OS === 'ios' ? (
-            <DateTimePicker
-              mode="time"
-              display="spinner"
-              value={pickerValue}
-              onValueChange={(_, date) => setTime(date)}
-              style={styles.iosPicker}
-            />
-          ) : (
-            <>
-              <Pressable style={styles.input} onPress={() => setShowAndroidPicker(true)}>
-                <Text style={styles.timeText}>{formatTime(hour, minute)}</Text>
-              </Pressable>
-              {showAndroidPicker && (
-                <DateTimePicker
-                  mode="time"
-                  value={pickerValue}
-                  onValueChange={(_, date) => {
-                    setShowAndroidPicker(false);
-                    setTime(date);
-                  }}
-                  onDismiss={() => setShowAndroidPicker(false)}
-                />
-              )}
-            </>
-          )}
+          <TimeField
+            hour={hour}
+            minute={minute}
+            onChange={(h, m) => {
+              setHour(h);
+              setMinute(m);
+            }}
+          />
 
-          {habit && (
-            <Pressable onPress={confirmDelete} style={styles.deleteButton}>
-              <Text style={styles.deleteText}>Delete habit</Text>
-            </Pressable>
+          {days.length > 0 && (
+            <Text style={styles.summary}>
+              You'll get a reminder {describeDays(days).toLowerCase() === 'every day' ? 'every day' : `on ${describeDays(days)}`} at{' '}
+              {formatTime(hour, minute)}.
+            </Text>
           )}
         </ScrollView>
       </KeyboardAvoidingView>
@@ -175,10 +138,11 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.line,
+    backgroundColor: colors.card,
   },
   headerTitle: { fontSize: 17, fontWeight: '600', color: colors.text },
   headerLink: { fontSize: 17, color: colors.accent },
-  headerSave: { fontWeight: '600' },
+  headerSave: { fontWeight: '700' },
   disabled: { opacity: 0.35 },
   body: { padding: 20, paddingBottom: 60 },
   label: {
@@ -197,7 +161,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     fontSize: 17,
     color: colors.text,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
     borderColor: colors.line,
   },
   dayRow: { flexDirection: 'row', justifyContent: 'space-between' },
@@ -218,8 +182,5 @@ const styles = StyleSheet.create({
   preset: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, backgroundColor: colors.accentSoft },
   presetText: { fontSize: 13, color: colors.accent, fontWeight: '600' },
   warning: { marginTop: 8, color: colors.danger, fontSize: 13 },
-  iosPicker: { alignSelf: 'stretch' },
-  timeText: { fontSize: 17, color: colors.text },
-  deleteButton: { marginTop: 40, alignItems: 'center', paddingVertical: 14 },
-  deleteText: { color: colors.danger, fontSize: 17 },
+  summary: { marginTop: 24, fontSize: 14, color: colors.muted, lineHeight: 20 },
 });

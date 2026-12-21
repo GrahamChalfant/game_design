@@ -5,8 +5,11 @@ import type { Habit } from './habits';
 
 const CHANNEL_ID = 'habit-reminders';
 
+// Notifications only exist on a phone. In a browser preview these functions do nothing.
+const supported = Platform.OS === 'ios' || Platform.OS === 'android';
+
 // Show the banner even when the app is open.
-Notifications.setNotificationHandler({
+if (supported) Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowBanner: true,
     shouldShowList: true,
@@ -17,6 +20,7 @@ Notifications.setNotificationHandler({
 
 /** Asks for permission if needed. Returns true if notifications are allowed. */
 export async function ensurePermission(): Promise<boolean> {
+  if (!supported) return true;
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
       name: 'Habit reminders',
@@ -36,6 +40,7 @@ export async function ensurePermission(): Promise<boolean> {
  * One repeating weekly notification per habit per chosen day.
  */
 export async function rescheduleAll(habits: Habit[]): Promise<void> {
+  if (!supported) return;
   await Notifications.cancelAllScheduledNotificationsAsync();
   for (const habit of habits) {
     for (const day of habit.days) {
