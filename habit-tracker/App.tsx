@@ -264,10 +264,10 @@ function SwipeRow({
       childrenContainerStyle={{ flex: 1 }}
       onSwipeableWillOpen={() => ref.current && onOpen(ref.current)}
       renderLeftActions={(progress) => (
-        <SwipeAction progress={progress} label="Delete" color={colors.danger} onPress={onDelete} />
+        <SwipeAction progress={progress} side="left" label="Delete" color={colors.danger} onPress={onDelete} />
       )}
       renderRightActions={(progress) => (
-        <SwipeAction progress={progress} label="Edit" color={colors.accent} onPress={onEdit} />
+        <SwipeAction progress={progress} side="right" label="Edit" color={colors.accent} onPress={onEdit} />
       )}
     >
       {children}
@@ -280,17 +280,25 @@ function SwipeAction({
   progress,
   label,
   color,
+  side,
   onPress,
 }: {
   progress: SharedValue<number>;
   label: string;
   color: string;
+  /** Which edge of the row the button sits on. The gap goes on the card's side. */
+  side: 'left' | 'right';
   onPress: () => void;
 }) {
   const style = useAnimatedStyle(() => ({ opacity: progress.value > 0.01 ? 1 : 0 }));
   return (
-    <Animated.View style={[styles.action, { backgroundColor: color }, style]}>
-      <Pressable style={styles.actionPress} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
+    <Animated.View style={[styles.action, side === 'left' ? { paddingRight: 8 } : { paddingLeft: 8 }, style]}>
+      <Pressable
+        style={[styles.actionPill, { backgroundColor: color }]}
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+      >
         <Text style={styles.actionText}>{label}</Text>
       </Pressable>
     </Animated.View>
@@ -356,23 +364,19 @@ const styles = StyleSheet.create({
   banner: { marginTop: 8, padding: 12, borderRadius: 10, backgroundColor: colors.dangerSoft },
   bannerText: { color: colors.danger, fontSize: 14 },
   hint: { fontSize: 12, color: colors.muted, marginTop: 14, marginBottom: 10 },
-  // The frame clips the card and the actions behind it, so the rounded corners and border live here.
-  swipeContainer: {
-    flex: 1,
-    borderRadius: 16,
-    overflow: 'hidden',
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.line,
-  },
-  action: { width: 96 },
-  actionPress: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  // No clipping: when swiped, the whole card keeps its width and slides off the edge of the screen.
+  swipeContainer: { flex: 1, overflow: 'visible' },
+  action: { width: 104 },
+  actionPill: { flex: 1, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   actionText: { color: '#fff', fontSize: 15, fontWeight: '700' },
   card: {
     flex: 1,
     flexDirection: 'row',
     gap: 14,
     backgroundColor: colors.card,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.line,
     paddingHorizontal: 16,
     paddingVertical: 13,
   },

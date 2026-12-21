@@ -150,9 +150,8 @@ function DraggableRow({
     zIndex: dragging.value ? 100 : 1,
     transform: [{ scale: withSpring(dragging.value ? 1.04 : 1, { damping: 18, stiffness: 300 }) }],
     opacity: withTiming(dragging.value ? 0.97 : 1, { duration: 120 }),
-    boxShadow: dragging.value
-      ? '0px 14px 28px rgba(15, 27, 45, 0.20)'
-      : '0px 1px 2px rgba(15, 27, 45, 0.05)',
+    // Shadow only while lifted; at rest it would linger behind a row that's swiped aside.
+    boxShadow: dragging.value ? '0px 14px 28px rgba(15, 27, 45, 0.20)' : 'none',
   }));
 
   return (

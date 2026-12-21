@@ -77,6 +77,8 @@ const OUT = require('path').join(__dirname, '..', 'screenshots');
   // Swipe left-to-right -> Delete
   await swipe('Meal prep', 180);
   await shot('swipe-right-reveals-delete');
+  const sw = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollLeft, window.scrollX]);
+  console.log('page width / scroll after swipe', sw);
   { const c = await center('Meal prep'); await page.mouse.click(60, c.y); await page.waitForTimeout(300); }
   await page.getByText('Delete "Meal prep"?').waitFor();
   await shot('confirm-delete-dialog');
