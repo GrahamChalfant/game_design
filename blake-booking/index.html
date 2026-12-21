@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book a Session · Blake Chalfant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@300;400;500&family=Fraunces:opsz,wght,SOFT@9..144,500..700,100&display=swap" rel="stylesheet">
+<style>
+  /* Preview-only page chrome. In Squarespace the site supplies all of this. */
+  html, body { margin: 0; background: #fef5d9; }
+  .preview-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 24px 28px; font-family: "Fraunces", Georgia, serif; font-weight: 600;
+    font-variation-settings: "SOFT" 100; color: #5f563f; font-size: 22px;
+  }
+  .preview-header span { font-family: "Bitter", Georgia, serif; font-weight: 400; font-size: 15px; opacity: .7; }
+  .preview-footer { background: #f9e2a1; height: 120px; }
+</style>
+</head>
+<body>
+<div class="preview-header">Blake Chalfant <span>Preview of the booking page</span></div>
+
+<!-- ================================================================
+     COPY FROM HERE into a Squarespace Code Block (see SETUP.md, step 4B)
+     Replace the two Cal.com links below (search for "cal.com/").
+     ================================================================ -->
+<style>
+  .bk {
+    --bk-bg: #fef5d9;
+    --bk-text: #5f563f;
+    --bk-soft: #7a705a;
+    --bk-button: #625840;
+    --bk-button-text: #fef5d9;
+    --bk-card: #fbedc4;
+    --bk-line: #eadbb0;
+    --bk-heading: "Fraunces", Georgia, serif;
+    --bk-body: "Bitter", Georgia, serif;
+    background: var(--bk-bg); color: var(--bk-text);
+    font-family: var(--bk-body); font-weight: 300; font-size: 18px; line-height: 1.6;
+    padding: 56px 24px 72px;
+  }
+  .bk * { box-sizing: border-box; }
+  .bk-wrap { max-width: 980px; margin: 0 auto; }
+  .bk h1, .bk h2, .bk h3 {
+    font-family: var(--bk-heading); font-variation-settings: "SOFT" 100;
+    font-weight: 600; color: var(--bk-text); line-height: 1.15; margin: 0;
+  }
+  .bk h1 { font-size: clamp(40px, 7vw, 64px); }
+  .bk h2 { font-size: clamp(28px, 4.5vw, 38px); text-align: center; margin-bottom: 28px; }
+  .bk h3 { font-size: 28px; }
+  .bk p { margin: 0 0 16px; }
+  .bk .bk-lede { max-width: 640px; margin-top: 24px; font-size: 20px; }
+
+  .bk-cards { display: grid; grid-template-columns: 1fr; gap: 24px; margin: 56px 0 80px; }
+  @media (min-width: 760px) { .bk-cards { grid-template-columns: 1fr 1fr; } }
+  .bk-card {
+    background: var(--bk-card); border: 1px solid var(--bk-line); border-radius: 16px;
+    padding: 32px 28px; display: flex; flex-direction: column;
+  }
+  .bk-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
+  .bk-pill {
+    font-size: 14px; font-weight: 500; letter-spacing: .02em;
+    border: 1px solid var(--bk-text); border-radius: 999px; padding: 3px 12px;
+  }
+  .bk-card p { color: var(--bk-soft); flex: 1; }
+  .bk-button {
+    display: inline-block; align-self: flex-start; margin-top: 12px;
+    background: var(--bk-button); color: var(--bk-button-text) !important;
+    font-family: var(--bk-body); font-weight: 400; font-size: 19px;
+    text-decoration: none !important; padding: 14px 26px; border-radius: 12px;
+    transition: transform .15s ease, opacity .15s ease;
+  }
+  .bk-button:hover { opacity: .9; transform: translateY(-1px); }
+  .bk-button:focus-visible { outline: 3px solid var(--bk-text); outline-offset: 3px; }
+
+  .bk-steps { list-style: none; padding: 0; margin: 0 auto 80px; max-width: 760px; display: grid; gap: 22px; }
+  .bk-steps li { display: grid; grid-template-columns: 48px 1fr; gap: 16px; align-items: start; }
+  .bk-num {
+    width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--bk-button); color: var(--bk-button-text);
+    font-family: var(--bk-heading); font-weight: 600; font-size: 20px;
+  }
+  .bk-steps strong { font-weight: 500; display: block; }
+
+  .bk-faq { max-width: 760px; margin: 0 auto; }
+  .bk-faq details { border-top: 1px solid var(--bk-line); padding: 18px 0; }
+  .bk-faq details:last-child { border-bottom: 1px solid var(--bk-line); }
+  .bk-faq summary {
+    cursor: pointer; list-style: none; font-weight: 500; font-size: 19px;
+    display: flex; justify-content: space-between; gap: 16px;
+  }
+  .bk-faq summary::-webkit-details-marker { display: none; }
+  .bk-faq summary::after { content: "+"; font-size: 24px; line-height: 1; }
+  .bk-faq details[open] summary::after { content: "–"; }
+  .bk-faq details p { margin: 12px 0 0; color: var(--bk-soft); }
+
+  .bk .bk-quote {
+    text-align: center; font-family: var(--bk-heading); font-variation-settings: "SOFT" 100;
+    font-weight: 600; font-size: clamp(24px, 4vw, 34px); line-height: 1.3;
+    max-width: 680px; margin: 88px auto 0;
+  }
+</style>
+
+<section class="bk">
+  <div class="bk-wrap">
+    <h1>Work with me</h1>
+    <p class="bk-lede">
+      Every person carries a unique blueprint. My work is helping you uncover it,
+      and building the habits and systems that let you live it. It starts with a conversation.
+    </p>
+
+    <div class="bk-cards">
+      <div class="bk-card">
+        <h3>Intro Call</h3>
+        <div class="bk-meta">
+          <span class="bk-pill">20 minutes</span>
+          <span class="bk-pill">Free</span>
+          <span class="bk-pill">Video call</span>
+        </div>
+        <p>
+          A relaxed, no-pressure conversation. Tell me where you are and where you want to go,
+          and we'll see whether working together is the right fit.
+        </p>
+        <!-- Replace with Blake's Cal.com link for the intro call -->
+        <a class="bk-button" href="https://cal.com/blakechalfant/intro-call" target="_blank" rel="noopener">Request an intro call</a>
+      </div>
+
+      <div class="bk-card">
+        <h3>Coaching Session</h3>
+        <div class="bk-meta">
+          <span class="bk-pill">60 minutes</span>
+          <span class="bk-pill">$TBD</span>
+          <span class="bk-pill">Video call</span>
+        </div>
+        <p>
+          Focused one-on-one work on behavior change, finding your niche, and creating the
+          personal systems that help you thrive in it. Book a single session, or a weekly series.
+        </p>
+        <!-- Replace with Blake's Cal.com link for the coaching session -->
+        <a class="bk-button" href="https://cal.com/blakechalfant/coaching-session" target="_blank" rel="noopener">Request a session</a>
+      </div>
+    </div>
+
+    <h2>How booking works</h2>
+    <ol class="bk-steps">
+      <li><span class="bk-num">1</span><div><strong>Choose a time</strong>Pick an open slot that works for you. Times show in your own time zone.</div></li>
+      <li><span class="bk-num">2</span><div><strong>I confirm your request</strong>Every booking is a request until I personally confirm it. You'll hear back by email, usually within a day.</div></li>
+      <li><span class="bk-num">3</span><div><strong>Get your link</strong>Your confirmation email includes the video link and a calendar invite.</div></li>
+    </ol>
+
+    <h2>Questions</h2>
+    <div class="bk-faq">
+      <details>
+        <summary>Can I book recurring sessions?</summary>
+        <p>Yes. When booking a coaching session, choose to repeat it weekly and pick how many weeks.
+          I'll confirm the whole series at once. Many people decide on a rhythm during the intro call.</p>
+      </details>
+      <details>
+        <summary>Do I need an intro call first?</summary>
+        <p>It's the best place to start. It's free, and it helps us both make sure coaching with me is the right fit
+          before you commit to a session.</p>
+      </details>
+      <details>
+        <summary>How do I reschedule or cancel?</summary>
+        <p>Use the reschedule or cancel link in your confirmation email. Please give at least 24 hours' notice when you can.</p>
+      </details>
+      <details>
+        <summary>Is coaching the same as therapy?</summary>
+        <p>No. Coaching is focused on growth, purpose, and behavior change. It isn't therapy and isn't a substitute for
+          care from a licensed mental health professional. If you're in crisis, please call or text 988
+          (Suicide &amp; Crisis Lifeline, US) or your local emergency number.</p>
+      </details>
+    </div>
+
+    <p class="bk-quote">“A vision with a task can change the world.”</p>
+  </div>
+</section>
+<!-- ================================================================
+     COPY TO HERE
+     ================================================================ -->
+
+<div class="preview-footer"></div>
+</body>
+</html>

@@ -14,6 +14,7 @@ including its own README explaining how to run and change it.
 | Folder | Project |
 | --- | --- |
 | [`habit-tracker/`](habit-tracker/) | **Habits**: an iPhone/Android habit tracker (Expo / React Native). Pick days and a time for each habit, get a reminder, check it off. See its [README](habit-tracker/README.md) to run it on your phone. |
+| [`blake-booking/`](blake-booking/) | **Blake Chalfant booking page**: a "Book a Session" page for blakechalfant.com (Squarespace) plus a setup guide for Cal.com scheduling with approval, recurring sessions and set hours. |
 
 ## Playing a game
 
