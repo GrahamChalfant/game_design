@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Catan roll tracker</title>
+<meta name="claude:search" content="A dice roll tracker for the board game Catan. Tap a number token from 2 to 12 after each roll, then end the game to see a bar chart of how often each number came up against the expected odds. Sea-blue page with round cream number tokens. Also a dice counter or dice statistics tool.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#1f6f9c,#0c2f45);--ink:#fff;--soft:#d5e9f4;
+--paper:light-dark(#fff,#143f5a);--pink:light-dark(#1d2a33,#fff);--psoft:light-dark(#51626e,#bcd3e0);--rule:light-dark(#d9e0e4,#33607b);
+--token:#f8e7bf;--tink:#2b2118;--red:#b81d18;
+--bar:light-dark(#c9731a,#e39a3f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif}
+main{max-width:760px;min-height:100%;margin:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+h1,h2{font:800 32px/1.05 Alegreya,Georgia,serif;margin:0}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#total{color:var(--soft);font-weight:700;white-space:nowrap}
+#pad{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,2.5vw,18px);margin-block:auto}
+#pad button{width:min(22%,132px);aspect-ratio:1;border:0;border-radius:50%;background:var(--token);color:var(--tink);
+box-shadow:0 5px 0 #a98d55;display:flex;flex-direction:column;align-items:center;justify-content:center;
+font:800 clamp(30px,9vw,54px)/.95 Alegreya,Georgia,serif;font-variant-numeric:lining-nums;padding:0}
+#pad button:active{transform:translateY(4px);box-shadow:0 1px 0 #a98d55}
+#pad small{font:700 clamp(13px,3.5vw,20px)/.7 system-ui;letter-spacing:1px}
+#pad .hot{color:var(--red)}
+#recent{min-height:54px;text-align:center;color:var(--soft)}
+#recent b{color:#fff;font-size:20px}
+.row{display:flex;gap:12px}
+.act{flex:1;min-height:52px;border-radius:10px;border:2px solid #fff;background:none;font-weight:700;padding:8px 12px}
+.act.main{background:#fff;color:#164f70}
+.act:disabled{opacity:.45;cursor:default}
+.card{background:var(--paper);color:var(--pink);border-radius:14px;padding:20px 16px}
+#sum{color:var(--soft)}
+#chart{display:flex;gap:2px;height:min(46vh,340px);border-bottom:2px solid var(--rule);padding-top:26px}
+.col{flex:1;position:relative;height:100%}
+.bar{position:absolute;bottom:0;left:12%;right:12%;background:var(--bar);border-radius:4px 4px 0 0}
+.bar span{position:absolute;bottom:100%;left:-10px;right:-10px;text-align:center;font-weight:700;padding-bottom:4px}
+.exp{position:absolute;left:0;right:0;border-top:3px solid var(--pink);box-shadow:0 0 0 1px var(--paper)}
+#axis{display:flex;gap:2px;text-align:center;font-weight:700;padding-top:6px}
+#axis span{flex:1}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;color:var(--psoft);margin-bottom:8px}
+.key i{display:inline-block;width:18px;height:12px;background:var(--bar);border-radius:3px;margin-right:6px}
+.key i.l{height:3px;background:var(--pink);vertical-align:middle}
+table{width:100%;border-collapse:collapse;margin-top:20px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 4px;text-align:right;border-top:1px solid var(--rule)}
+thead th{border:0;color:var(--psoft);font-weight:500}
+th:first-child{text-align:left}
+</style>
+</head>
+<body>
+<main id="play">
+  <header><h1>What was rolled?</h1><span id="total"></span></header>
+  <div id="pad"></div>
+  <p id="recent" aria-live="polite"></p>
+  <div class="row">
+    <button class="act" id="undo">Undo last</button>
+    <button class="act main" id="end">End game</button>
+  </div>
+</main>
+<main id="done" hidden>
+  <h2>How the dice fell</h2>
+  <p id="sum"></p>
+  <section class="card">
+    <div class="key"><span><i></i>Times rolled</span><span><i class="l"></i>Expected from fair dice</span></div>
+    <div id="chart" aria-hidden="true"></div>
+    <div id="axis" aria-hidden="true"></div>
+    <table><thead><tr><th>Number</th><th>Rolled</th><th>Expected</th><th>Share</th></tr></thead><tbody id="rows"></tbody></table>
+  </section>
+  <div class="row">
+    <button class="act" id="back">Back to game</button>
+    <button class="act main" id="fresh">New game</button>
+  </div>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const KEY = 'catan-rolls';
+const NUMS = [2,3,4,5,6,7,8,9,10,11,12];
+const ways = n => 6 - Math.abs(7 - n); // ways out of 36 to roll n with two dice
+
+let state = { rolls: [], ended: false };
+try {
+  const s = JSON.parse(localStorage.getItem(KEY));
+  if (Array.isArray(s?.rolls)) state = { rolls: s.rolls.filter(n => NUMS.includes(n)), ended: !!s.ended };
+} catch {}
+
+let armed; // timer while "New game" waits for its second tap
+function disarm() { clearTimeout(armed); armed = 0; $('fresh').textContent = 'New game'; }
+
+function update() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+  disarm();
+  const { rolls, ended } = state, total = rolls.length;
+  $('play').hidden = ended;
+  $('done').hidden = !ended;
+  $('total').textContent = total + (total === 1 ? ' roll' : ' rolls');
+  $('undo').disabled = $('end').disabled = !total;
+  $('recent').innerHTML = total
+    ? `Last roll <b>${rolls.at(-1)}</b>` + (total > 1 ? `<br>Before that: ${rolls.slice(-9, -1).reverse().join(', ')}` : '')
+    : 'Tap a number after each roll.';
+  if (ended) results(rolls, total);
+}
+
+function results(rolls, total) {
+  const data = NUMS.map(n => ({ n, c: rolls.filter(r => r === n).length, e: total * ways(n) / 36 }));
+  const most = Math.max(...data.map(d => d.c));
+  const top = Math.max(most, ...data.map(d => d.e));
+  const tops = data.filter(d => d.c === most).map(d => d.n);
+  $('sum').textContent = `${total} ${total === 1 ? 'roll' : 'rolls'}. Most common: ${tops.join(', ')} (${most} ${most === 1 ? 'time' : 'times'}${tops.length > 1 ? ' each' : ''}).`;
+  $('chart').innerHTML = data.map(d => `<div class="col" title="${d.n}: rolled ${d.c}, expected ${d.e.toFixed(1)}">
+    <div class="exp" style="bottom:${d.e / top * 100}%"></div>
+    <div class="bar" style="height:${d.c / top * 100}%"><span>${d.c}</span></div></div>`).join('');
+  // Draw expected marks over the bars, but keep counts readable above both.
+  for (const col of $('chart').children) {
+    col.append(col.querySelector('.exp'));
+    const d = data[[...$('chart').children].indexOf(col)];
+    const gap = (d.e - d.c) / top * $('chart').clientHeight;
+    if (gap > -4 && gap < 34) col.querySelector('span').style.bottom = `calc(100% + ${Math.max(gap, 0) + 3}px)`;
+  }
+  $('axis').innerHTML = NUMS.map(n => `<span>${n}</span>`).join('');
+  $('rows').innerHTML = data.map(d => `<tr><th>${d.n}</th><td>${d.c}</td><td>${d.e.toFixed(1)}</td><td>${Math.round(d.c / total * 100)}%</td></tr>`).join('');
+}
+
+$('pad').innerHTML = NUMS.map(n => `<button data-n="${n}" aria-label="Rolled ${n}" class="${n === 6 || n === 8 ? 'hot' : ''}">${n}<small aria-hidden="true">${n === 7 ? '&nbsp;' : '•'.repeat(ways(n))}</small></button>`).join('');
+$('pad').onclick = e => {
+  const b = e.target.closest('button');
+  if (b) { state.rolls.push(+b.dataset.n); update(); awake(); }
+};
+$('undo').onclick = () => { state.rolls.pop(); update(); };
+$('end').onclick = () => { state.ended = true; update(); scrollTo(0, 0); };
+$('back').onclick = () => { state.ended = false; update(); };
+$('fresh').onclick = () => {
+  if (armed) { state = { rolls: [], ended: false }; update(); return; }
+  $('fresh').textContent = 'Tap again to clear';
+  armed = setTimeout(disarm, 4000);
+};
+
+// Keep the screen on during a game, where the browser allows it.
+let lock;
+async function awake() {
+  if (lock && !lock.released) return;
+  try { lock = await navigator.wakeLock.request('screen'); } catch {}
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && state.rolls.length && !state.ended) awake();
+});
+
+update();
+}
+</script>
+</body>
+</html>
