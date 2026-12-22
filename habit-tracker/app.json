@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Habits",
-    "slug": "habit-tracker",
+    "slug": "gwamhabittracker",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -29,6 +29,7 @@
     "plugins": [
       "expo-notifications",
       "@react-native-community/datetimepicker"
-    ]
+    ],
+    "owner": "gwampappys-team"
   }
 }
