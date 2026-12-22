@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>Catan roll tracker</title>
-<meta name="claude:search" content="A dice roll tracker for the board game Catan. Tap a number token from 2 to 12 after each roll, then view the results at any point to see a bar chart of how often each number came up against the expected odds. Sea-blue page with round cream number tokens. Also a dice counter or dice statistics tool.">
+<meta name="claude:search" content="A dice roll tracker for the board game Catan. Tap a number token from 2 to 12 after each roll, then view the results at any point to see a bar chart of how often each number came up against the expected odds. Sea-blue page with a large keypad of number buttons. Also a dice counter or dice statistics tool.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#1f6f9c,#0c2f45);--ink:#fff;--soft:#d5e9f4;
 --paper:light-dark(#fff,#143f5a);--pink:light-dark(#1d2a33,#fff);--psoft:light-dark(#51626e,#bcd3e0);--rule:light-dark(#d9e0e4,#33607b);
---token:#f8e7bf;--tink:#2b2118;--red:#b81d18;
+--key:light-dark(#fff,#1b4d6d);--hot:light-dark(#c0261f,#ffa198);--line:light-dark(#8fbdd6,#4a7690);
 --bar:light-dark(#c9731a,#e39a3f);--curve:light-dark(#b4bdc3,#a9b8c2);
 --up:light-dark(#19763a,#6fdc8f);--down:light-dark(#c0261f,#ffa198)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -25,15 +25,18 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 #total{color:var(--soft);font-weight:700;white-space:nowrap}
-#pad{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,2.5vw,18px);margin-block:auto}
-#pad button{width:min(22%,132px);aspect-ratio:1;border:0;border-radius:50%;background:var(--token);color:var(--tink);
-box-shadow:0 5px 0 #a98d55;display:flex;flex-direction:column;align-items:center;justify-content:center;
-font:800 clamp(30px,9vw,54px)/.95 Alegreya,Georgia,serif;font-variant-numeric:lining-nums;padding:0}
-#pad button:active{transform:translateY(4px);box-shadow:0 1px 0 #a98d55}
-#pad small{font:700 clamp(13px,3.5vw,20px)/.7 system-ui;letter-spacing:1px}
-#pad .hot{color:var(--red)}
-#recent{min-height:54px;text-align:center;color:var(--soft)}
-#recent b{color:#fff;font-size:20px}
+#play{height:100%;min-height:440px}
+#recent{display:flex;align-items:center;gap:8px;height:48px;overflow:hidden;color:var(--soft)}
+#recent span{flex:none;min-width:34px;text-align:center;font-weight:500;font-size:18px}
+#recent b{flex:none;min-width:48px;height:48px;border-radius:10px;background:var(--bar);color:#1d1206;font-size:26px;line-height:48px;text-align:center}
+#pad{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:10px}
+#pad button{border:0;border-radius:14px;background:var(--key);color:var(--pink);padding:0;font-weight:700;font-size:clamp(30px,6.5vh,56px);line-height:1;font-variant-numeric:lining-nums;transition:background .35s}
+#pad .hot{color:var(--hot)}
+#pad button:active,#pad .hit{background:var(--bar);color:#1d1206;transition:none}
+#pad #undo{background:none;border:2px solid var(--line);color:#fff;font-size:18px}
+#pad #undo:disabled{opacity:.45;cursor:default}
+@media(max-height:560px) and (min-width:560px){#play{min-height:300px}#pad{grid-template-columns:repeat(6,1fr)}}
+@media(prefers-reduced-motion:reduce){#pad button{transition:none}}
 .row{display:flex;gap:12px}
 .act{flex:1;min-height:52px;border-radius:10px;border:2px solid #fff;background:none;font-weight:700;padding:8px 12px}
 .act.main{background:#fff;color:#164f70}
@@ -63,13 +66,10 @@ th:first-child{text-align:left}
 </head>
 <body>
 <main id="play">
-  <header><h1>What was rolled?</h1><span id="total"></span></header>
-  <div id="pad"></div>
+  <header><h1>Tap the roll</h1><span id="total"></span></header>
   <p id="recent" aria-live="polite"></p>
-  <div class="row">
-    <button class="act" id="undo">Undo last</button>
-    <button class="act main" id="end">View results</button>
-  </div>
+  <div id="pad"></div>
+  <div class="row"><button class="act main" id="end">View results</button></div>
 </main>
 <main id="done" hidden>
   <h2>How the dice fell</h2>
@@ -110,8 +110,8 @@ function update() {
   $('total').textContent = total + (total === 1 ? ' roll' : ' rolls');
   $('undo').disabled = $('end').disabled = !total;
   $('recent').innerHTML = total
-    ? `Last roll <b>${rolls.at(-1)}</b>` + (total > 1 ? `<br>Before that: ${rolls.slice(-9, -1).reverse().join(', ')}` : '')
-    : 'Tap a number after each roll.';
+    ? `<b aria-label="Last roll ${rolls.at(-1)}">${rolls.at(-1)}</b>` + rolls.slice(-13, -1).reverse().map(n => `<span aria-hidden="true">${n}</span>`).join('')
+    : 'Your latest rolls will show here.';
   if (ended) results(rolls, total);
 }
 
@@ -142,10 +142,13 @@ function results(rolls, total) {
   }).join('');
 }
 
-$('pad').innerHTML = NUMS.map(n => `<button data-n="${n}" aria-label="Rolled ${n}" class="${n === 6 || n === 8 ? 'hot' : ''}">${n}<small aria-hidden="true">${n === 7 ? '&nbsp;' : '•'.repeat(ways(n))}</small></button>`).join('');
+$('pad').innerHTML = NUMS.map(n => `<button data-n="${n}" aria-label="Rolled ${n}"${n === 6 || n === 8 ? ' class="hot"' : ''}>${n}</button>`).join('')
+  + '<button id="undo">Undo</button>';
 $('pad').onclick = e => {
-  const b = e.target.closest('button');
-  if (b) { state.rolls.push(+b.dataset.n); update(); awake(); }
+  const b = e.target.closest('[data-n]');
+  if (!b) return;
+  state.rolls.push(+b.dataset.n); update(); awake();
+  b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 150);
 };
 $('undo').onclick = () => { state.rolls.pop(); update(); };
 $('end').onclick = () => { state.ended = true; update(); scrollTo(0, 0); };

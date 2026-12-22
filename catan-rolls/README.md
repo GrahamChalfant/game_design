@@ -5,6 +5,6 @@ next to what fair dice would give.
 
 To run it, open `index.html` in any browser. There is nothing to install.
 
-- **Undo last** removes a mis-tap.
+- **Undo** removes a mis-tap.
 - Rolls are saved in the browser, so a refresh doesn't lose the game.
 - **Back to game** picks up where you left off; **New game** clears everything (tap twice).
