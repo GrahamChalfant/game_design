@@ -131,7 +131,7 @@ function results(rolls, total) {
     if (gap > -5 && gap < 34) el.style.bottom = `calc(100% + ${Math.max(gap, 0) + 3}px)`;
   });
   $('axis').innerHTML = NUMS.map(n => `<span>${n}</span>`).join('');
-  $('rows').innerHTML = data.map(d => `<tr><th>${d.n}</th><td>${d.c}</td><td>${d.e.toFixed(1)}</td><td>${Math.round(d.c / total * 100)}%</td></tr>`).join('');
+  $('rows').innerHTML = data.map(d => `<tr><th>${d.n}</th><td>${d.c}</td><td>${(d.e / total * 100).toFixed(1)}%</td><td>${(d.c / total * 100).toFixed(1)}%</td></tr>`).join('');
 }
 
 $('pad').innerHTML = NUMS.map(n => `<button data-n="${n}" aria-label="Rolled ${n}" class="${n === 6 || n === 8 ? 'hot' : ''}">${n}<small aria-hidden="true">${n === 7 ? '&nbsp;' : '•'.repeat(ways(n))}</small></button>`).join('');
