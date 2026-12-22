@@ -1,13 +1,17 @@
 {
   "expo": {
     "name": "Habits",
-    "slug": "habit-tracker",
+    "slug": "gwamhabittracker",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "com.grahamchalfant.habits",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -16,7 +20,8 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.grahamchalfant.habits"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -24,6 +29,7 @@
     "plugins": [
       "expo-notifications",
       "@react-native-community/datetimepicker"
-    ]
+    ],
+    "owner": "gwampappys-team"
   }
 }
