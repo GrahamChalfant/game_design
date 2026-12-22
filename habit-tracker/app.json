@@ -30,6 +30,11 @@
       "expo-notifications",
       "@react-native-community/datetimepicker"
     ],
-    "owner": "gwampappys-team"
+    "owner": "gwampappys-team",
+    "extra": {
+      "eas": {
+        "projectId": "a4c07c88-d082-473f-891f-e8a9569bcd47"
+      }
+    }
   }
 }
