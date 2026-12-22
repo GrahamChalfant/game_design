@@ -7,6 +7,7 @@ Online: https://grahamchalfant.github.io/game_design/catan-rolls/ (published aut
 
 To run it locally, open `index.html` in any browser. There is nothing to install.
 
-- **Undo** removes a mis-tap.
+- **Undo** removes the latest roll.
+- Tap any past roll to change or delete it. After one change you're back to recording new rolls.
 - Rolls are saved in the browser, so a refresh doesn't lose the game.
 - **Back to game** picks up where you left off; **New game** clears everything (tap twice).
