@@ -39,12 +39,14 @@ font:800 clamp(30px,9vw,54px)/.95 Alegreya,Georgia,serif;font-variant-numeric:li
 .act:disabled{opacity:.45;cursor:default}
 .card{background:var(--paper);color:var(--pink);border-radius:14px;padding:20px 16px}
 #sum{color:var(--soft)}
-#chart{display:flex;gap:2px;height:min(46vh,340px);border-bottom:2px solid var(--rule);padding-top:26px}
+#chart{position:relative;display:flex;height:min(46vh,340px);border-bottom:2px solid var(--rule);margin-top:34px}
 .col{flex:1;position:relative;height:100%}
 .bar{position:absolute;bottom:0;left:12%;right:12%;background:var(--bar);border-radius:4px 4px 0 0}
-.bar span{position:absolute;bottom:100%;left:-10px;right:-10px;text-align:center;font-weight:700;padding-bottom:4px}
-.exp{position:absolute;left:0;right:0;border-top:3px solid var(--pink);box-shadow:0 0 0 1px var(--paper)}
-#axis{display:flex;gap:2px;text-align:center;font-weight:700;padding-top:6px}
+.bar span{position:absolute;bottom:100%;left:-10px;right:-10px;text-align:center;font-weight:700;padding-bottom:4px;z-index:2;text-shadow:0 0 3px var(--paper),0 0 3px var(--paper),0 0 3px var(--paper),0 0 3px var(--paper)}
+#chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}
+#chart polyline{fill:none;stroke:var(--pink);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+#chart polyline.halo{stroke:var(--paper);stroke-width:6}
+#axis{display:flex;text-align:center;font-weight:700;padding-top:6px}
 #axis span{flex:1}
 .key{display:flex;flex-wrap:wrap;gap:4px 20px;color:var(--psoft);margin-bottom:8px}
 .key i{display:inline-block;width:18px;height:12px;background:var(--bar);border-radius:3px;margin-right:6px}
@@ -115,16 +117,16 @@ function results(rolls, total) {
   const top = Math.max(most, ...data.map(d => d.e));
   const tops = data.filter(d => d.c === most).map(d => d.n);
   $('sum').textContent = `${total} ${total === 1 ? 'roll' : 'rolls'}. Most common: ${tops.join(', ')} (${most} ${most === 1 ? 'time' : 'times'}${tops.length > 1 ? ' each' : ''}).`;
+  // Expected counts as one line through the middle of each column.
+  const line = data.map((d, i) => `${(i + .5) / data.length * 100},${100 - d.e / top * 100}`).join(' ');
   $('chart').innerHTML = data.map(d => `<div class="col" title="${d.n}: rolled ${d.c}, expected ${d.e.toFixed(1)}">
-    <div class="exp" style="bottom:${d.e / top * 100}%"></div>
-    <div class="bar" style="height:${d.c / top * 100}%"><span>${d.c}</span></div></div>`).join('');
-  // Draw expected marks over the bars, but keep counts readable above both.
-  for (const col of $('chart').children) {
-    col.append(col.querySelector('.exp'));
-    const d = data[[...$('chart').children].indexOf(col)];
-    const gap = (d.e - d.c) / top * $('chart').clientHeight;
-    if (gap > -4 && gap < 34) col.querySelector('span').style.bottom = `calc(100% + ${Math.max(gap, 0) + 3}px)`;
-  }
+    <div class="bar" style="height:${d.c / top * 100}%"><span>${d.c}</span></div></div>`).join('')
+    + `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline class="halo" points="${line}"/><polyline points="${line}"/></svg>`;
+  // Where the line would run through a count, lift the count above it.
+  $('chart').querySelectorAll('.bar span').forEach((el, i) => {
+    const gap = (data[i].e - data[i].c) / top * $('chart').clientHeight;
+    if (gap > -8 && gap < 40) el.style.bottom = `calc(100% + ${Math.max(gap, 0) + 8}px)`;
+  });
   $('axis').innerHTML = NUMS.map(n => `<span>${n}</span>`).join('');
   $('rows').innerHTML = data.map(d => `<tr><th>${d.n}</th><td>${d.c}</td><td>${d.e.toFixed(1)}</td><td>${Math.round(d.c / total * 100)}%</td></tr>`).join('');
 }
