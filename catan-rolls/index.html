@@ -11,7 +11,8 @@
 --bg:light-dark(#1f6f9c,#0c2f45);--ink:#fff;--soft:#d5e9f4;
 --paper:light-dark(#fff,#143f5a);--pink:light-dark(#1d2a33,#fff);--psoft:light-dark(#51626e,#bcd3e0);--rule:light-dark(#d9e0e4,#33607b);
 --token:#f8e7bf;--tink:#2b2118;--red:#b81d18;
---bar:light-dark(#c9731a,#e39a3f);--curve:light-dark(#b4bdc3,#a9b8c2)}
+--bar:light-dark(#c9731a,#e39a3f);--curve:light-dark(#b4bdc3,#a9b8c2);
+--up:light-dark(#19763a,#6fdc8f);--down:light-dark(#c0261f,#ffa198)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -56,6 +57,8 @@ table{width:100%;border-collapse:collapse;margin-top:20px;font-variant-numeric:t
 th,td{padding:6px 4px;text-align:right;border-top:1px solid var(--rule)}
 thead th{border:0;color:var(--psoft);font-weight:500}
 th:first-child{text-align:left}
+.up,.down{font-weight:700;color:var(--up)}.down{color:var(--down)}
+@media(max-width:480px){table{font-size:clamp(13px,3.8vw,17px)}th,td{padding-inline:2px}}
 </style>
 </head>
 <body>
@@ -75,7 +78,7 @@ th:first-child{text-align:left}
     <div class="key"><span><i></i>Times rolled</span><span><i class="l"></i>Expected from fair dice</span><span><i class="d"></i>Bell curve</span></div>
     <div id="chart" aria-hidden="true"></div>
     <div id="axis" aria-hidden="true"></div>
-    <table><thead><tr><th>Number</th><th>Rolled</th><th>Expected</th><th>Share</th></tr></thead><tbody id="rows"></tbody></table>
+    <table><thead><tr><th>Number</th><th>Rolled</th><th>Expected</th><th>Share</th><th>Diff</th></tr></thead><tbody id="rows"></tbody></table>
   </section>
   <div class="row">
     <button class="act" id="back">Back to game</button>
@@ -131,7 +134,12 @@ function results(rolls, total) {
     if (gap > -5 && gap < 34) el.style.bottom = `calc(100% + ${Math.max(gap, 0) + 3}px)`;
   });
   $('axis').innerHTML = NUMS.map(n => `<span>${n}</span>`).join('');
-  $('rows').innerHTML = data.map(d => `<tr><th>${d.n}</th><td>${d.c}</td><td>${(d.e / total * 100).toFixed(1)}%</td><td>${(d.c / total * 100).toFixed(1)}%</td></tr>`).join('');
+  $('rows').innerHTML = data.map(d => {
+    // Work in tenths of a percent so Diff always equals the Share and Expected shown.
+    const exp = Math.round(ways(d.n) / 36 * 1000), share = Math.round(d.c / total * 1000), diff = share - exp;
+    const pct = t => (Math.abs(t) / 10).toFixed(1) + '%';
+    return `<tr><th>${d.n}</th><td>${d.c}</td><td>${pct(exp)}</td><td>${pct(share)}</td><td class="${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}">${diff > 0 ? '+' : diff < 0 ? '−' : ''}${pct(diff)}</td></tr>`;
+  }).join('');
 }
 
 $('pad').innerHTML = NUMS.map(n => `<button data-n="${n}" aria-label="Rolled ${n}" class="${n === 6 || n === 8 ? 'hot' : ''}">${n}<small aria-hidden="true">${n === 7 ? '&nbsp;' : '•'.repeat(ways(n))}</small></button>`).join('');
