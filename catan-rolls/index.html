@@ -11,7 +11,7 @@
 --bg:light-dark(#1f6f9c,#0c2f45);--ink:#fff;--soft:#d5e9f4;
 --paper:light-dark(#fff,#143f5a);--pink:light-dark(#1d2a33,#fff);--psoft:light-dark(#51626e,#bcd3e0);--rule:light-dark(#d9e0e4,#33607b);
 --token:#f8e7bf;--tink:#2b2118;--red:#b81d18;
---bar:light-dark(#c9731a,#e39a3f)}
+--bar:light-dark(#c9731a,#e39a3f);--curve:light-dark(#b4bdc3,#a9b8c2)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -44,13 +44,14 @@ font:800 clamp(30px,9vw,54px)/.95 Alegreya,Georgia,serif;font-variant-numeric:li
 .bar{position:absolute;bottom:0;left:12%;right:12%;background:var(--bar);border-radius:4px 4px 0 0}
 .bar span{position:absolute;bottom:100%;left:-10px;right:-10px;text-align:center;font-weight:700;padding-bottom:4px;z-index:2;text-shadow:0 0 3px var(--paper),0 0 3px var(--paper),0 0 3px var(--paper),0 0 3px var(--paper)}
 #chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}
-#chart polyline{fill:none;stroke:var(--pink);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
-#chart polyline.halo{stroke:var(--paper);stroke-width:6}
+#chart polyline{fill:none;stroke:var(--curve);stroke-width:3.5;stroke-dasharray:0 7;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.exp{position:absolute;left:0;right:0;height:3px;margin-bottom:-1.5px;background:var(--pink);box-shadow:0 0 0 1px var(--paper);z-index:1}
 #axis{display:flex;text-align:center;font-weight:700;padding-top:6px}
 #axis span{flex:1}
 .key{display:flex;flex-wrap:wrap;gap:4px 20px;color:var(--psoft);margin-bottom:8px}
 .key i{display:inline-block;width:18px;height:12px;background:var(--bar);border-radius:3px;margin-right:6px}
 .key i.l{height:3px;background:var(--pink);vertical-align:middle}
+.key i.d{height:0;border-top:4px dotted var(--curve);background:none;border-radius:0;vertical-align:middle}
 table{width:100%;border-collapse:collapse;margin-top:20px;font-variant-numeric:tabular-nums}
 th,td{padding:6px 4px;text-align:right;border-top:1px solid var(--rule)}
 thead th{border:0;color:var(--psoft);font-weight:500}
@@ -71,7 +72,7 @@ th:first-child{text-align:left}
   <h2>How the dice fell</h2>
   <p id="sum"></p>
   <section class="card">
-    <div class="key"><span><i></i>Times rolled</span><span><i class="l"></i>Expected from fair dice</span></div>
+    <div class="key"><span><i></i>Times rolled</span><span><i class="l"></i>Expected from fair dice</span><span><i class="d"></i>Bell curve</span></div>
     <div id="chart" aria-hidden="true"></div>
     <div id="axis" aria-hidden="true"></div>
     <table><thead><tr><th>Number</th><th>Rolled</th><th>Expected</th><th>Share</th></tr></thead><tbody id="rows"></tbody></table>
@@ -117,15 +118,17 @@ function results(rolls, total) {
   const top = Math.max(most, ...data.map(d => d.e));
   const tops = data.filter(d => d.c === most).map(d => d.n);
   $('sum').textContent = `${total} ${total === 1 ? 'roll' : 'rolls'}. Most common: ${tops.join(', ')} (${most} ${most === 1 ? 'time' : 'times'}${tops.length > 1 ? ' each' : ''}).`;
-  // Expected counts as one line through the middle of each column.
-  const line = data.map((d, i) => `${(i + .5) / data.length * 100},${100 - d.e / top * 100}`).join(' ');
+  // Normal curve with the same mean (7) and variance (35/6) as two dice, across the full chart width.
+  const bell = x => total * Math.exp(-((x - 7) ** 2) / (2 * 35 / 6)) / Math.sqrt(2 * Math.PI * 35 / 6);
+  const curve = Array.from({ length: 111 }, (_, i) => `${i / 1.1},${100 - bell(1.5 + i / 10) / top * 100}`).join(' ');
   $('chart').innerHTML = data.map(d => `<div class="col" title="${d.n}: rolled ${d.c}, expected ${d.e.toFixed(1)}">
-    <div class="bar" style="height:${d.c / top * 100}%"><span>${d.c}</span></div></div>`).join('')
-    + `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline class="halo" points="${line}"/><polyline points="${line}"/></svg>`;
-  // Where the line would run through a count, lift the count above it.
+    <div class="bar" style="height:${d.c / top * 100}%"><span>${d.c}</span></div>
+    <div class="exp" style="bottom:${d.e / top * 100}%"></div></div>`).join('')
+    + `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${curve}"/></svg>`;
+  // Where the expected mark would run through a count, lift the count above it.
   $('chart').querySelectorAll('.bar span').forEach((el, i) => {
     const gap = (data[i].e - data[i].c) / top * $('chart').clientHeight;
-    if (gap > -8 && gap < 40) el.style.bottom = `calc(100% + ${Math.max(gap, 0) + 8}px)`;
+    if (gap > -5 && gap < 34) el.style.bottom = `calc(100% + ${Math.max(gap, 0) + 3}px)`;
   });
   $('axis').innerHTML = NUMS.map(n => `<span>${n}</span>`).join('');
   $('rows').innerHTML = data.map(d => `<tr><th>${d.n}</th><td>${d.c}</td><td>${d.e.toFixed(1)}</td><td>${Math.round(d.c / total * 100)}%</td></tr>`).join('');
