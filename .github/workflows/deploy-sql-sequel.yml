@@ -1,12 +1,13 @@
-# Publishes the daily SQL game (the daily-sql-challenge folder only) to GitHub Pages.
-# Runs whenever that folder changes on main, or by hand from the Actions tab.
-name: Deploy SQL The Sequel
+# Publishes to GitHub Pages: the daily SQL game at the site root, and the Catan roll
+# tracker at /catan-rolls/. Runs whenever either folder changes on main, or by hand from the Actions tab.
+name: Deploy GitHub Pages
 
 on:
   push:
     branches: [main]
     paths:
       - 'daily-sql-challenge/**'
+      - 'catan-rolls/**'
       - '.github/workflows/deploy-sql-sequel.yml'
   workflow_dispatch:
 
@@ -31,9 +32,13 @@ jobs:
       # Refuse to publish a broken question bank.
       - name: Check every question against SQLite
         run: python3 daily-sql-challenge/tools/validate.py
+      - name: Put both projects in one site
+        run: |
+          cp -r daily-sql-challenge _site
+          cp -r catan-rolls _site/catan-rolls
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: daily-sql-challenge
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4

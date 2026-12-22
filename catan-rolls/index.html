@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Catan roll tracker</title>
+<meta name="claude:search" content="A dice roll tracker for the board game Catan. Tap a number token from 2 to 12 after each roll, then view the results at any point to see a bar chart of how often each number came up against the expected odds. Sea-blue page with a large keypad of number buttons. Also a dice counter or dice statistics tool.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700;800&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#1f6f9c,#0c2f45);--ink:#fff;--soft:#d5e9f4;
+--paper:light-dark(#fff,#143f5a);--pink:light-dark(#1d2a33,#fff);--psoft:light-dark(#51626e,#bcd3e0);--rule:light-dark(#d9e0e4,#33607b);
+--key:light-dark(#fff,#1b4d6d);--hot:light-dark(#c0261f,#ffa198);--line:light-dark(#8fbdd6,#4a7690);
+--bar:light-dark(#c9731a,#e39a3f);--curve:light-dark(#b4bdc3,#a9b8c2);
+--up:light-dark(#19763a,#6fdc8f);--down:light-dark(#c0261f,#ffa198)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif}
+main{max-width:760px;min-height:100%;margin:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+h1,h2{font:800 32px/1.05 Alegreya,Georgia,serif;margin:0}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#total{color:var(--soft);font-weight:700;white-space:nowrap}
+#play{height:100%;min-height:440px}
+#recent{display:flex;align-items:center;gap:8px;height:48px;overflow:hidden;color:var(--soft)}
+#recent span{flex:none;min-width:34px;text-align:center;font-weight:500;font-size:18px}
+#recent b{flex:none;min-width:48px;height:48px;border-radius:10px;background:var(--bar);color:#1d1206;font-size:26px;line-height:48px;text-align:center}
+#pad{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:10px}
+#pad button{border:0;border-radius:14px;background:var(--key);color:var(--pink);padding:0;font-weight:700;font-size:clamp(30px,6.5vh,56px);line-height:1;font-variant-numeric:lining-nums;transition:background .35s}
+#pad .hot{color:var(--hot)}
+#pad button:active,#pad .hit{background:var(--bar);color:#1d1206;transition:none}
+#pad #undo{background:none;border:2px solid var(--line);color:#fff;font-size:18px}
+#pad #undo:disabled{opacity:.45;cursor:default}
+@media(max-height:560px) and (min-width:560px){#play{min-height:300px}#pad{grid-template-columns:repeat(6,1fr)}}
+@media(prefers-reduced-motion:reduce){#pad button{transition:none}}
+.row{display:flex;gap:12px}
+.act{flex:1;min-height:52px;border-radius:10px;border:2px solid #fff;background:none;font-weight:700;padding:8px 12px}
+.act.main{background:#fff;color:#164f70}
+.act:disabled{opacity:.45;cursor:default}
+.card{background:var(--paper);color:var(--pink);border-radius:14px;padding:20px 16px}
+#sum{color:var(--soft)}
+#chart{position:relative;display:flex;height:min(46vh,340px);border-bottom:2px solid var(--rule);margin-top:34px}
+.col{flex:1;position:relative;height:100%}
+.bar{position:absolute;bottom:0;left:12%;right:12%;background:var(--bar);border-radius:4px 4px 0 0}
+.bar span{position:absolute;bottom:100%;left:-10px;right:-10px;text-align:center;font-weight:700;padding-bottom:4px;z-index:2;text-shadow:0 0 3px var(--paper),0 0 3px var(--paper),0 0 3px var(--paper),0 0 3px var(--paper)}
+#chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}
+#chart polyline{fill:none;stroke:var(--curve);stroke-width:3.5;stroke-dasharray:0 7;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.exp{position:absolute;left:0;right:0;height:3px;margin-bottom:-1.5px;background:var(--pink);box-shadow:0 0 0 1px var(--paper);z-index:1}
+#axis{display:flex;text-align:center;font-weight:700;padding-top:6px}
+#axis span{flex:1}
+.key{display:flex;flex-wrap:wrap;gap:4px 20px;color:var(--psoft);margin-bottom:8px}
+.key i{display:inline-block;width:18px;height:12px;background:var(--bar);border-radius:3px;margin-right:6px}
+.key i.l{height:3px;background:var(--pink);vertical-align:middle}
+.key i.d{height:0;border-top:4px dotted var(--curve);background:none;border-radius:0;vertical-align:middle}
+table{width:100%;border-collapse:collapse;margin-top:20px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 4px;text-align:right;border-top:1px solid var(--rule)}
+thead th{border:0;color:var(--psoft);font-weight:500}
+th:first-child{text-align:left}
+.up,.down{font-weight:700;color:var(--up)}.down{color:var(--down)}
+@media(max-width:480px){table{font-size:clamp(13px,3.8vw,17px)}th,td{padding-inline:2px}}
+</style>
+</head>
+<body>
+<main id="play">
+  <header><h1>Tap the roll</h1><span id="total"></span></header>
+  <p id="recent" aria-live="polite"></p>
+  <div id="pad"></div>
+  <div class="row"><button class="act main" id="end">View results</button></div>
+</main>
+<main id="done" hidden>
+  <h2>How the dice fell</h2>
+  <p id="sum"></p>
+  <section class="card">
+    <div class="key"><span><i></i>Times rolled</span><span><i class="l"></i>Expected from fair dice</span><span><i class="d"></i>Bell curve</span></div>
+    <div id="chart" aria-hidden="true"></div>
+    <div id="axis" aria-hidden="true"></div>
+    <table><thead><tr><th>Number</th><th>Rolled</th><th>Expected</th><th>Share</th><th>Diff</th></tr></thead><tbody id="rows"></tbody></table>
+  </section>
+  <div class="row">
+    <button class="act" id="back">Back to game</button>
+    <button class="act main" id="fresh">New game</button>
+  </div>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const KEY = 'catan-rolls';
+const NUMS = [2,3,4,5,6,7,8,9,10,11,12];
+const ways = n => 6 - Math.abs(7 - n); // ways out of 36 to roll n with two dice
+
+let state = { rolls: [], ended: false };
+try {
+  const s = JSON.parse(localStorage.getItem(KEY));
+  if (Array.isArray(s?.rolls)) state = { rolls: s.rolls.filter(n => NUMS.includes(n)), ended: !!s.ended };
+} catch {}
+
+let armed; // timer while "New game" waits for its second tap
+function disarm() { clearTimeout(armed); armed = 0; $('fresh').textContent = 'New game'; }
+
+function update() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+  disarm();
+  const { rolls, ended } = state, total = rolls.length;
+  $('play').hidden = ended;
+  $('done').hidden = !ended;
+  $('total').textContent = total + (total === 1 ? ' roll' : ' rolls');
+  $('undo').disabled = $('end').disabled = !total;
+  $('recent').innerHTML = total
+    ? `<b aria-label="Last roll ${rolls.at(-1)}">${rolls.at(-1)}</b>` + rolls.slice(-13, -1).reverse().map(n => `<span aria-hidden="true">${n}</span>`).join('')
+    : 'Your latest rolls will show here.';
+  if (ended) results(rolls, total);
+}
+
+function results(rolls, total) {
+  const data = NUMS.map(n => ({ n, c: rolls.filter(r => r === n).length, e: total * ways(n) / 36 }));
+  const most = Math.max(...data.map(d => d.c));
+  const top = Math.max(most, ...data.map(d => d.e));
+  const tops = data.filter(d => d.c === most).map(d => d.n);
+  $('sum').textContent = `${total} ${total === 1 ? 'roll' : 'rolls'}. Most common: ${tops.join(', ')} (${most} ${most === 1 ? 'time' : 'times'}${tops.length > 1 ? ' each' : ''}).`;
+  // Normal curve with the same mean (7) and variance (35/6) as two dice, across the full chart width.
+  const bell = x => total * Math.exp(-((x - 7) ** 2) / (2 * 35 / 6)) / Math.sqrt(2 * Math.PI * 35 / 6);
+  const curve = Array.from({ length: 111 }, (_, i) => `${i / 1.1},${100 - bell(1.5 + i / 10) / top * 100}`).join(' ');
+  $('chart').innerHTML = data.map(d => `<div class="col" title="${d.n}: rolled ${d.c}, expected ${d.e.toFixed(1)}">
+    <div class="bar" style="height:${d.c / top * 100}%"><span>${d.c}</span></div>
+    <div class="exp" style="bottom:${d.e / top * 100}%"></div></div>`).join('')
+    + `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${curve}"/></svg>`;
+  // Where the expected mark would run through a count, lift the count above it.
+  $('chart').querySelectorAll('.bar span').forEach((el, i) => {
+    const gap = (data[i].e - data[i].c) / top * $('chart').clientHeight;
+    if (gap > -5 && gap < 34) el.style.bottom = `calc(100% + ${Math.max(gap, 0) + 3}px)`;
+  });
+  $('axis').innerHTML = NUMS.map(n => `<span>${n}</span>`).join('');
+  $('rows').innerHTML = data.map(d => {
+    // Work in tenths of a percent so Diff always equals the Share and Expected shown.
+    const exp = Math.round(ways(d.n) / 36 * 1000), share = Math.round(d.c / total * 1000), diff = share - exp;
+    const pct = t => (Math.abs(t) / 10).toFixed(1) + '%';
+    return `<tr><th>${d.n}</th><td>${d.c}</td><td>${pct(exp)}</td><td>${pct(share)}</td><td class="${diff > 0 ? 'up' : diff < 0 ? 'down' : ''}">${diff > 0 ? '+' : diff < 0 ? '−' : ''}${pct(diff)}</td></tr>`;
+  }).join('');
+}
+
+$('pad').innerHTML = NUMS.map(n => `<button data-n="${n}" aria-label="Rolled ${n}"${n === 6 || n === 8 ? ' class="hot"' : ''}>${n}</button>`).join('')
+  + '<button id="undo">Undo</button>';
+$('pad').onclick = e => {
+  const b = e.target.closest('[data-n]');
+  if (!b) return;
+  state.rolls.push(+b.dataset.n); update(); awake();
+  b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 150);
+};
+$('undo').onclick = () => { state.rolls.pop(); update(); };
+$('end').onclick = () => { state.ended = true; update(); scrollTo(0, 0); };
+$('back').onclick = () => { state.ended = false; update(); };
+$('fresh').onclick = () => {
+  if (armed) { state = { rolls: [], ended: false }; update(); return; }
+  $('fresh').textContent = 'Tap again to clear';
+  armed = setTimeout(disarm, 4000);
+};
+
+// Keep the screen on during a game, where the browser allows it.
+let lock;
+async function awake() {
+  if (lock && !lock.released) return;
+  try { lock = await navigator.wakeLock.request('screen'); } catch {}
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && state.rolls.length && !state.ended) awake();
+});
+
+update();
+}
+</script>
+</body>
+</html>
