@@ -1,6 +1,6 @@
 # Catan roll tracker
 
-Tap the number after each roll. **End game** shows how often each number came up
+Tap the number after each roll. **View results** shows, at any point, how often each number came up
 next to what fair dice would give.
 
 To run it, open `index.html` in any browser. There is nothing to install.

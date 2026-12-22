@@ -14,7 +14,7 @@ including its own README explaining how to run and change it.
 | Folder | Project |
 | --- | --- |
 | [`habit-tracker/`](habit-tracker/) | **Habits**: an iPhone/Android habit tracker (Expo / React Native). Pick days and a time for each habit, get a reminder, check it off. See its [README](habit-tracker/README.md) to run it on your phone. |
-| [`catan-rolls/`](catan-rolls/) | **Catan roll tracker**: tap each dice roll during a game of Catan, then see the distribution at the end. One HTML file; just open it. |
+| [`catan-rolls/`](catan-rolls/) | **Catan roll tracker**: tap each dice roll during a game of Catan, then see the distribution at any point. One HTML file; just open it. |
 
 ## Playing a game
 
