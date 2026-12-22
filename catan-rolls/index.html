@@ -11,7 +11,7 @@
 --bg:light-dark(#1f6f9c,#0c2f45);--ink:#fff;--soft:#d5e9f4;
 --paper:light-dark(#fff,#143f5a);--pink:light-dark(#1d2a33,#fff);--psoft:light-dark(#51626e,#bcd3e0);--rule:light-dark(#d9e0e4,#33607b);
 --key:light-dark(#fff,#1b4d6d);--hot:light-dark(#c0261f,#ffa198);--line:light-dark(#8fbdd6,#4a7690);
---bar:light-dark(#c9731a,#e39a3f);--curve:light-dark(#b4bdc3,#a9b8c2);
+--bar:light-dark(#c9731a,#e39a3f);--edit:#b5e0fa;--curve:light-dark(#b4bdc3,#a9b8c2);
 --up:light-dark(#19763a,#6fdc8f);--down:light-dark(#c0261f,#ffa198)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -26,13 +26,18 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webk
 header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 #total{color:var(--soft);font-weight:700;white-space:nowrap}
 #play{height:100%;min-height:440px}
-#recent{display:flex;align-items:center;gap:8px;height:48px;overflow:hidden;color:var(--soft)}
-#recent span{flex:none;min-width:34px;text-align:center;font-weight:500;font-size:18px}
-#recent b{flex:none;min-width:48px;height:48px;border-radius:10px;background:var(--bar);color:#1d1206;font-size:26px;line-height:48px;text-align:center}
+#recent{flex:none;display:flex;align-items:center;gap:4px;margin:-4px;padding:4px;overflow-x:auto;scrollbar-width:none;color:var(--soft);min-height:56px}
+#recent::-webkit-scrollbar{display:none}
+#recent button{flex:none;width:44px;height:48px;border:0;border-radius:10px;background:none;padding:0;font-weight:500;font-size:18px}
+#recent button:first-child{width:48px;margin-right:4px;background:var(--bar);color:#1d1206;font-weight:700;font-size:26px}
+#recent .changed{box-shadow:inset 0 0 0 3px #fff}
+#recent button.pick{background:var(--edit);color:#0d2c40;font-weight:700;font-size:26px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #pad{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:10px}
 #pad button{border:0;border-radius:14px;background:var(--key);color:var(--pink);padding:0;font-weight:700;font-size:clamp(30px,6.5vh,56px);line-height:1;font-variant-numeric:lining-nums;transition:background .35s}
 #pad .hot{color:var(--hot)}
-#pad button:active,#pad .hit{background:var(--bar);color:#1d1206;transition:none}
+.editing #pad [data-n]{background:var(--edit);color:#0d2c40}
+#pad [data-n]:active,.editing #pad [data-n]:active,#play #pad .hit{background:var(--bar);color:#1d1206;transition:none}
 #pad #undo{background:none;border:2px solid var(--line);color:#fff;font-size:18px}
 #pad #undo:disabled{opacity:.45;cursor:default}
 @media(max-height:560px) and (min-width:560px){#play{min-height:300px}#pad{grid-template-columns:repeat(6,1fr)}}
@@ -66,8 +71,9 @@ th:first-child{text-align:left}
 </head>
 <body>
 <main id="play">
-  <header><h1>Tap the roll</h1><span id="total"></span></header>
-  <p id="recent" aria-live="polite"></p>
+  <header><h1 id="title">Tap the roll</h1><span id="total"></span></header>
+  <div id="recent" role="group" aria-label="Rolls so far, newest first. Choose one to change it."></div>
+  <p id="say" class="sr" aria-live="polite"></p>
   <div id="pad"></div>
   <div class="row"><button class="act main" id="end">View results</button></div>
 </main>
@@ -101,6 +107,8 @@ try {
 let armed; // timer while "New game" waits for its second tap
 function disarm() { clearTimeout(armed); armed = 0; $('fresh').textContent = 'New game'; }
 
+let edit = -1; // index of the past roll being changed, or -1 while recording
+
 function update() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
   disarm();
@@ -108,10 +116,14 @@ function update() {
   $('play').hidden = ended;
   $('done').hidden = !ended;
   $('total').textContent = total + (total === 1 ? ' roll' : ' rolls');
+  const editing = edit >= 0;
+  $('play').classList.toggle('editing', editing);
+  $('title').textContent = editing ? `Change ${rolls[edit]} to…` : 'Tap the roll';
+  $('undo').textContent = editing ? 'Delete' : 'Undo';
+  $('end').textContent = editing ? 'Cancel' : 'View results';
   $('undo').disabled = $('end').disabled = !total;
-  $('recent').innerHTML = total
-    ? `<b aria-label="Last roll ${rolls.at(-1)}">${rolls.at(-1)}</b>` + rolls.slice(-13, -1).reverse().map(n => `<span aria-hidden="true">${n}</span>`).join('')
-    : 'Your latest rolls will show here.';
+  $('recent').innerHTML = rolls.map((n, i) => `<button data-i="${i}" aria-pressed="${i === edit}"${i === edit ? ' class="pick"' : ''} aria-label="Roll ${i + 1}: ${n}">${n}</button>`).reverse().join('')
+    || 'Your latest rolls will show here.';
   if (ended) results(rolls, total);
 }
 
@@ -147,11 +159,38 @@ $('pad').innerHTML = NUMS.map(n => `<button data-n="${n}" aria-label="Rolled ${n
 $('pad').onclick = e => {
   const b = e.target.closest('[data-n]');
   if (!b) return;
-  state.rolls.push(+b.dataset.n); update(); awake();
+  const n = +b.dataset.n;
+  if (edit >= 0) {
+    // Replace that one roll, then go straight back to recording new ones.
+    const i = edit, was = state.rolls[i];
+    state.rolls[i] = n; edit = -1; update();
+    $('say').textContent = `Changed ${was} to ${n}. Recording new rolls.`;
+    const chip = $('recent').querySelector(`[data-i="${i}"]`);
+    chip.classList.add('changed');
+    setTimeout(() => { if (chip.isConnected) { chip.classList.remove('changed'); newest(); } }, 1200);
+  } else {
+    state.rolls.push(n); update(); newest(); awake();
+    $('say').textContent = `Recorded ${n}`;
+  }
   b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 150);
 };
-$('undo').onclick = () => { state.rolls.pop(); update(); };
-$('end').onclick = () => { state.ended = true; update(); scrollTo(0, 0); };
+const newest = () => { $('recent').scrollLeft = 0; };
+$('recent').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const i = +b.dataset.i;
+  edit = edit === i ? -1 : i; // tapping the chosen roll again cancels
+  update();
+  $('recent').querySelector(`[data-i="${i}"]`).focus({ preventScroll: true });
+};
+$('undo').onclick = () => {
+  state.rolls.splice(edit, 1); // edit is -1 while recording, which removes the latest roll
+  edit = -1; update(); newest();
+};
+$('end').onclick = () => {
+  if (edit >= 0) { edit = -1; update(); newest(); return; }
+  state.ended = true; update(); scrollTo(0, 0);
+};
 $('back').onclick = () => { state.ended = false; update(); };
 $('fresh').onclick = () => {
   if (armed) { state = { rolls: [], ended: false }; update(); return; }
